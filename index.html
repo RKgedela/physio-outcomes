@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physiotherapy outcomes</title>
+<style>
+body{font:17px system-ui;background:#edf5f4;color:#153947;margin:6vh auto;padding:1em;max-width:490px}main{background:white;border-radius:20px;padding:7%;box-shadow:0 12px 50px #1232}small{color:#08776b;letter-spacing:.12em}h1{margin:.3em 0}label{display:flex;justify-content:space-between;align-items:center;margin:16px 0}input{width:25%;font:inherit;padding:8px;border:1px solid #90acae;border-radius:6px}output{display:block;background:#104958;color:white;padding:20px;border-radius:10px;line-height:1.6}button{font:inherit;color:#08695f;background:white;border:0;padding:14px 0;cursor:pointer}
+</style>
+<main><small>PHYSIOTHERAPY / AUDIT</small><h1>Category improvement</h1>
+<p>Use one measure per audit, such as WOMAC or ODI. Count a change of at least one category as improvement or worsening.</p>
+<form><label>All audited patients<input type=number min=1 required></label>
+<label>Improved<input type=number min=0 required></label>
+<label>Unchanged<input type=number min=0 required></label>
+<label>Worse<input type=number min=0 required></label>
+<output aria-live=polite></output><button type=reset>Clear counts</button></form>
+Include missing follow-ups in the total. Enter zero for empty groups.</main>
+<script>
+function report(values){
+ if(values.includes(''))return 'Enter all four counts.'
+ const [n,i,u,w]=values.map(Number)
+ if(!n||![n,i,u,w].every(x=>Number.isSafeInteger(x)&&x>=0))return 'Use whole counts and a positive total.'
+ const missing=n-i-u-w
+ if(missing<0)return 'Group counts exceed the audit total.'
+ return (100*i/n).toFixed(1)+'% improved ('+i+' of '+n+'). Unclassified: '+missing+'.'+(missing?' Review incomplete records.':'')
+}
+const update=()=>document.querySelector('output').textContent=report(Array.from(document.querySelectorAll('input'),x=>x.value))
+document.oninput=update
+document.onreset=()=>setTimeout(update,0)
+update()
+</script></html>
